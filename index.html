@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ff6b9d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Burak & Ecesu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Burak & Ecesu</title>
+<style>
+  :root{
+    --bg1:#ff9a9e; --bg2:#fad0c4; --bg3:#ffd1ff;
+    --card:rgba(255,255,255,.78); --ink:#4a2040; --soft:#8a5a7e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+  body{
+    background:linear-gradient(160deg,var(--bg1),var(--bg2) 50%,var(--bg3));
+    background-attachment:fixed;
+    padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+    min-height:100vh;overflow-x:hidden;
+  }
+  .wrap{max-width:480px;margin:0 auto}
+  .card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:26px;padding:18px;box-shadow:0 8px 30px rgba(120,40,90,.15);margin-bottom:14px}
+
+  /* geri sayım */
+  .count{text-align:center}
+  .count .label{font-size:15px;color:var(--soft);font-weight:600}
+  .count .days{font-size:84px;font-weight:900;line-height:1;margin:4px 0;background:linear-gradient(135deg,#ff4d8d,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .count .days small{font-size:26px;font-weight:800}
+  .count .hms{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+  .heart{display:inline-block;animation:beat 1.2s infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.18)}}
+
+  /* durum kartları */
+  .status{display:flex;align-items:center;gap:14px}
+  .status .big{font-size:46px;line-height:1;min-width:56px;text-align:center}
+  .status .who{font-size:13px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .status .what{font-size:21px;font-weight:800}
+  .status .when{font-size:13px;color:var(--soft)}
+  .status.partner{border:2px solid rgba(255,77,141,.35)}
+
+  /* butonlar */
+  h3{margin:6px 4px 10px;font-size:15px;color:var(--soft)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{
+    border:0;border-radius:22px;padding:14px 8px 12px;background:#fff;color:var(--ink);
+    font-size:15px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 4px 14px rgba(120,40,90,.14);transition:transform .12s;cursor:pointer;font-family:inherit
+  }
+  .btn:active{transform:scale(.93)}
+  .btn .e{font-size:40px;line-height:1.1;display:block}
+  .btn.active{outline:3px solid #ff4d8d;background:#fff0f6}
+  .btn.pop .e{animation:pop .6s}
+  @keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.6) rotate(-12deg)}60%{transform:scale(.9) rotate(8deg)}100%{transform:scale(1)}}
+  .btn.devil{background:linear-gradient(135deg,#ff3b3b,#c40000);color:#fff;grid-column:span 2;flex-direction:row;justify-content:center;gap:12px;font-size:18px}
+  .btn.devil svg{width:52px;height:52px}
+  .btn.poop{background:#fff7ea}
+
+  /* ilk açılış */
+  .hello{text-align:center}
+  .hello h1{margin:6px 0 4px;font-size:26px}
+  .hello p{color:var(--soft);margin:0 0 16px}
+  .who-btn{width:100%;margin-bottom:10px;font-size:20px;padding:18px}
+
+  .foot{text-align:center;font-size:12px;color:var(--soft);margin-top:10px}
+  .foot a{color:var(--soft);text-decoration:underline;cursor:pointer}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(80px);background:#4a2040;color:#fff;padding:10px 18px;border-radius:30px;font-size:14px;font-weight:700;transition:transform .3s;z-index:9}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .float{position:fixed;font-size:28px;pointer-events:none;animation:up 1.4s ease-out forwards;z-index:8}
+  @keyframes up{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-160px) scale(1.4)}}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- İlk açılış: ben kimim? -->
+  <div id="hello" class="card hello hidden">
+    <div style="font-size:64px" class="heart">💕</div>
+    <h1>Hoş geldin!</h1>
+    <p>Önce ikinizin bildiği gizli kodu yaz, sonra kim olduğunu seç.</p>
+    <input id="secretInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="Gizli kod (ikiniz de aynısını yazın)"
+      style="width:100%;padding:14px;border-radius:16px;border:2px solid rgba(255,77,141,.35);font-size:16px;margin-bottom:6px;font-family:inherit;text-align:center">
+    <div id="secretErr" style="color:#c40000;font-size:13px;min-height:18px;margin-bottom:8px"></div>
+    <button class="btn who-btn" data-me="burak">👦 Ben Burak</button>
+    <button class="btn who-btn" data-me="ecesu">👧 Ben Ecesu</button>
+  </div>
+
+  <!-- Ana ekran -->
+  <div id="main" class="hidden">
+    <div class="card count">
+      <div class="label" id="cLabel"></div>
+      <div class="days"><span id="cDays">--</span><small> gün</small></div>
+      <div class="hms" id="cHms"></div>
+      <div style="margin-top:6px"><span class="heart">❤️</span></div>
+    </div>
+
+    <div class="card status partner">
+      <div class="big" id="pEmoji">💭</div>
+      <div>
+        <div class="who" id="pWho"></div>
+        <div class="what" id="pWhat">Henüz bir şey yazmadı</div>
+        <div class="when" id="pWhen"></div>
+      </div>
+    </div>
+
+    <div class="card status">
+      <div class="big" id="mEmoji">💭</div>
+      <div>
+        <div class="who">Sen</div>
+        <div class="what" id="mWhat">Durumunu seç</div>
+        <div class="when" id="mWhen"></div>
+      </div>
+    </div>
+
+    <h3>Şu an ne yapıyorsun?</h3>
+    <div class="grid" id="grid"></div>
+
+    <div class="foot">
+      <a id="switch">Kullanıcıyı değiştir</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== AYARLAR ================== */
+const MEET_DATE = new Date(2027, 1, 8, 0, 0, 0);   // 8 Şubat 2027
+let SECRET = "";   // Gizli kod dosyada tutulmaz; ilk açılışta sorulur ve sadece bu telefonda saklanır.
+const NTFY = "https://ntfy.sh";
+const NAMES = { burak: "Burak", ecesu: "Ecesu" };
+// Burak'ın bildirimleri "to-burak" kanalına gelir, Ecesu'nunkiler "to-ecesu" kanalına
+const topicFor = (who) => `${SECRET}-to-${who}`;
+
+const DEVIL_SVG = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 6 L24 18 L12 22 Z" fill="#7a0000"/><path d="M54 6 L40 18 L52 22 Z" fill="#7a0000"/>
+  <circle cx="32" cy="36" r="24" fill="#ff2a2a"/>
+  <circle cx="22" cy="32" r="4.5" fill="#fff"/><circle cx="42" cy="32" r="4.5" fill="#fff"/>
+  <circle cx="23" cy="33" r="2.2" fill="#2a0000"/><circle cx="41" cy="33" r="2.2" fill="#2a0000"/>
+  <path d="M15 24 L27 28" stroke="#7a0000" stroke-width="3" stroke-linecap="round"/>
+  <path d="M49 24 L37 28" stroke="#7a0000" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 42 Q32 54 44 42" fill="#7a0000" stroke="#7a0000" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M26 44 L28 48 L30 44 Z M34 44 L36 48 L38 44 Z" fill="#fff"/>
+  <circle cx="14" cy="40" r="3.5" fill="#ff7a7a" opacity=".7"/><circle cx="50" cy="40" r="3.5" fill="#ff7a7a" opacity=".7"/>
+</svg>`;
+
+const ACTIVITIES = [
+  { id:"yuruyorum",   e:"🚶‍♂️", t:"Yürüyorum" },
+  { id:"dustayim",    e:"🚿",   t:"Duştayım" },
+  { id:"yemek",       e:"🍕",   t:"Yemek yiyorum" },
+  { id:"uyuyorum",    e:"😴",   t:"Uyuyorum" },
+  { id:"calisiyorum", e:"💻",   t:"Çalışıyorum" },
+  { id:"yoldayim",    e:"🚌",   t:"Yoldayım" },
+  { id:"musaitim",    e:"💬",   t:"Müsaitim" },
+  { id:"tuvalet",     e:"💩",   t:"Tuvaletteyim", cls:"poop" },
+  { id:"fanfinifon",  e:"😈",   t:"Fanfinifon", cls:"devil", svg:DEVIL_SVG },
+];
+const byId = Object.fromEntries(ACTIVITIES.map(a => [a.id, a]));
+
+/* ================== YARDIMCILAR ================== */
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let me = store.get("me");
+SECRET = store.get("secret") || "";
+const other = () => (me === "burak" ? "ecesu" : "burak");
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1800);
+}
+function floatEmoji(emoji, x, y){
+  for(let i=0;i<6;i++){
+    const s = document.createElement("div");
+    s.className = "float"; s.textContent = emoji;
+    s.style.left = (x + (Math.random()*80-40)) + "px";
+    s.style.top = (y + (Math.random()*20-10)) + "px";
+    s.style.animationDelay = (i*80) + "ms";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 1800);
+  }
+}
+function ago(ts){
+  const s = Math.max(0, Math.floor(Date.now()/1000 - ts));
+  if (s < 60) return "az önce";
+  if (s < 3600) return Math.floor(s/60) + " dk önce";
+  if (s < 86400) return Math.floor(s/3600) + " saat önce";
+  return Math.floor(s/86400) + " gün önce";
+}
+const clock = (ts) => new Date(ts*1000).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+
+/* ================== İLK AÇILIŞ ================== */
+function showHelloOrMain(){
+  if (!me || !SECRET){
+    $("hello").classList.remove("hidden"); $("main").classList.add("hidden");
+  } else {
+    $("hello").classList.add("hidden"); $("main").classList.remove("hidden");
+    initMain();
+  }
+}
+$("secretInput").value = SECRET;
+document.querySelectorAll("[data-me]").forEach(b => b.addEventListener("click", () => {
+  const code = $("secretInput").value.trim().toLowerCase().replace(/\s+/g, "");
+  if (code.length < 10){
+    $("secretErr").textContent = "Kod en az 10 karakter olsun (harf ve rakam kullan).";
+    return;
+  }
+  store.set("secret", code);
+  me = b.dataset.me; store.set("me", me); location.reload();
+}));
+$("switch").addEventListener("click", () => {
+  try{ localStorage.removeItem("me"); }catch(e){}
+  location.reload();
+});
+
+/* ================== GERİ SAYIM ================== */
+function tick(){
+  const diff = MEET_DATE - new Date();
+  if (diff <= 0){
+    $("cDays").textContent = "0"; $("cHms").textContent = "Kavuştunuz! 🎉";
+    return;
+  }
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor(diff/3600000) % 24;
+  const m = Math.floor(diff/60000) % 60;
+  const s = Math.floor(diff/1000) % 60;
+  $("cDays").textContent = d;
+  $("cHms").textContent = `${h} saat ${m} dk ${s} sn`;
+}
+
+/* ================== DURUM GÖSTERİMİ ================== */
+function renderMine(){
+  const st = store.get("myStatus");
+  document.querySelectorAll(".btn[data-act]").forEach(b => b.classList.toggle("active", !!st && b.dataset.act === st.id));
+  if (!st){ $("mEmoji").textContent="💭"; $("mWhat").textContent="Durumunu seç"; $("mWhen").textContent=""; return; }
+  const a = byId[st.id]; if(!a) return;
+  $("mEmoji").textContent = a.e; $("mWhat").textContent = a.t; $("mWhen").textContent = `${clock(st.ts)} · ${ago(st.ts)}`;
+}
+function renderPartner(){
+  const name = NAMES[other()];
+  $("pWho").textContent = name;
+  const st = store.get("partnerStatus");
+  if (!st){ $("pEmoji").textContent="💭"; $("pWhat").textContent="Henüz bir şey yazmadı"; $("pWhen").textContent=""; return; }
+  const a = byId[st.id]; if(!a) return;
+  $("pEmoji").textContent = a.e; $("pWhat").textContent = a.t; $("pWhen").textContent = `${clock(st.ts)} · ${ago(st.ts)}`;
+}
+
+/* ================== GÖNDER / AL ================== */
+async function send(act, ev){
+  const a = byId[act];
+  const x = ev ? ev.clientX : innerWidth/2, y = ev ? ev.clientY : innerHeight/2;
+  floatEmoji(a.e, x, y);
+  store.set("myStatus", { id: act, ts: Math.floor(Date.now()/1000) });
+  renderMine();
+  try{
+    const r = await fetch(NTFY + "/", {
+      method: "POST",
+      body: JSON.stringify({
+        topic: topicFor(other()),
+        title: NAMES[me],
+        message: `${a.e} ${a.t}`,
+        priority: act === "fanfinifon" ? 4 : 3,
+        tags: [act]                      // uygulama durumu buradan tanır
+      })
+    });
+    if(!r.ok) throw new Error(r.status);
+    toast(`${NAMES[other()]}'ya gönderildi ✓`);
+  }catch(e){
+    toast("Gönderilemedi, internetini kontrol et");
+  }
+}
+
+let es = null;
+function listen(){
+  if (es) es.close();
+  const url = `${NTFY}/${topicFor(me)}/sse?since=12h`;
+  es = new EventSource(url);
+  es.onmessage = (m) => {
+    try{
+      const d = JSON.parse(m.data);
+      if (d.event !== "message") return;
+      const id = (d.tags && d.tags[0]) || null;
+      if (!id || !byId[id]) return;
+      const prev = store.get("partnerStatus");
+      if (prev && prev.ts >= d.time) return;
+      store.set("partnerStatus", { id, ts: d.time });
+      renderPartner();
+      if (prev) floatEmoji(byId[id].e, innerWidth/2, innerHeight/3);
+    }catch(e){}
+  };
+}
+
+/* ================== BAŞLAT ================== */
+function initMain(){
+  $("cLabel").textContent = `${NAMES[other()]}'ya kavuşmaya kalan süre`;
+  const grid = $("grid");
+  ACTIVITIES.forEach(a => {
+    const b = document.createElement("button");
+    b.className = "btn " + (a.cls || "");
+    b.dataset.act = a.id;
+    b.innerHTML = a.svg
+      ? `${a.svg}<span>${a.t}</span>`
+      : `<span class="e">${a.e}</span><span>${a.t}</span>`;
+    b.addEventListener("click", (ev) => {
+      b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+      send(a.id, ev);
+    });
+    grid.appendChild(b);
+  });
+  renderMine(); renderPartner(); tick(); listen();
+  setInterval(tick, 1000);
+  setInterval(() => { renderMine(); renderPartner(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden){ listen(); renderMine(); renderPartner(); tick(); } });
+}
+
+showHelloOrMain();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
