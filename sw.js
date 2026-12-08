@@ -1,5 +1,5 @@
 // Uygulama kabuğunu önbelleğe alır; ntfy istekleri her zaman ağdan gider.
-const CACHE = "be-v1";
+const CACHE = "be-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", (e) => {

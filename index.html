@@ -7,25 +7,43 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Burak & Ecesu">
+<meta name="apple-mobile-web-app-title" content="Burak &amp; Ecesu">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Burak & Ecesu</title>
+<title>Burak &amp; Ecesu</title>
 <style>
   :root{
     --bg1:#ff9a9e; --bg2:#fad0c4; --bg3:#ffd1ff;
     --card:rgba(255,255,255,.78); --ink:#4a2040; --soft:#8a5a7e;
+    --btn:#ffffff; --btn-active:#fff0f6; --poop:#fff7ea; --line:rgba(255,77,141,.35);
+    --shadow:rgba(120,40,90,.15); --overlay:rgba(255,255,255,.18); --sheet:#ffffff;
+    --track:rgba(255,77,141,.18);
+  }
+  :root[data-eff="dark"]{
+    --bg1:#2a1330; --bg2:#1d1230; --bg3:#14102a;
+    --card:rgba(44,26,56,.80); --ink:#f6e6f3; --soft:#c7a3ba;
+    --btn:#3a2447; --btn-active:#512a57; --poop:#41303d; --line:rgba(255,120,170,.5);
+    --shadow:rgba(0,0,0,.35); --overlay:rgba(0,0,0,.38); --sheet:#2a1a36;
+    --track:rgba(255,120,170,.22);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
   body{
     background:linear-gradient(160deg,var(--bg1),var(--bg2) 50%,var(--bg3));
     background-attachment:fixed;
-    padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+    padding:max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
     min-height:100vh;overflow-x:hidden;
   }
+  #bgphoto{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
+  #bgphoto.on{opacity:1}
+  #bgphoto::after{content:"";position:absolute;inset:0;background:var(--overlay)}
   .wrap{max-width:480px;margin:0 auto}
-  .card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:26px;padding:18px;box-shadow:0 8px 30px rgba(120,40,90,.15);margin-bottom:14px}
+  .card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:26px;padding:18px;box-shadow:0 8px 30px var(--shadow);margin-bottom:14px}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 12px}
+  .brand{font-size:17px;font-weight:900;letter-spacing:.2px;text-shadow:0 1px 8px rgba(255,255,255,.35)}
+  .gear{width:42px;height:42px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:20px;box-shadow:0 4px 14px var(--shadow);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .gear:active{transform:scale(.92)}
 
   /* geri sayım */
   .count{text-align:center}
@@ -36,30 +54,62 @@
   .heart{display:inline-block;animation:beat 1.2s infinite}
   @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.18)}}
 
+  /* ilerleme ve birlikte */
+  .mini{padding:14px 18px}
+  .mini .mt{font-size:14px;font-weight:800}
+  .bar{position:relative;height:14px;border-radius:99px;background:var(--track);margin:14px 6px 6px}
+  .bar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ff6b9d,#ff9a5c);width:0;transition:width .6s}
+  .bar .mark{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:22px;left:0;transition:left .6s}
+  .tg{display:flex;align-items:center;gap:12px}
+  .tg .te{font-size:34px}
+  .tg .tn{font-size:26px;font-weight:900;line-height:1.1}
+  .tg .ts{font-size:13px;color:var(--soft)}
+
   /* durum kartları */
   .status{display:flex;align-items:center;gap:14px}
   .status .big{font-size:46px;line-height:1;min-width:56px;text-align:center}
   .status .who{font-size:13px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
   .status .what{font-size:21px;font-weight:800}
+  .status .note{font-size:14px;font-style:italic;margin-top:2px;word-break:break-word}
   .status .when{font-size:13px;color:var(--soft)}
-  .status.partner{border:2px solid rgba(255,77,141,.35)}
+  .status .thought{font-size:13px;font-weight:700;color:#ff4d8d;margin-top:3px}
+  .status.partner{border:2px solid var(--line)}
+  .status.stale{opacity:.62}
+  .status.stale .big{filter:grayscale(.8)}
+
+  /* seni düşünüyorum */
+  .miss{width:100%;border:0;border-radius:22px;padding:15px;margin-bottom:14px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff5f9e,#ff8a5c);box-shadow:0 6px 18px rgba(255,77,141,.35);cursor:pointer;font-family:inherit}
+  .miss:active{transform:scale(.97)}
+
+  /* not kutusu */
+  .noteIn{width:100%;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-size:16px;background:var(--btn);color:var(--ink);font-family:inherit;margin:0 0 12px;outline:none}
+  .noteIn::placeholder{color:var(--soft)}
 
   /* butonlar */
   h3{margin:6px 4px 10px;font-size:15px;color:var(--soft)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
   .btn{
-    border:0;border-radius:22px;padding:14px 8px 12px;background:#fff;color:var(--ink);
+    border:0;border-radius:22px;padding:14px 8px 12px;background:var(--btn);color:var(--ink);
     font-size:15px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;
-    box-shadow:0 4px 14px rgba(120,40,90,.14);transition:transform .12s;cursor:pointer;font-family:inherit
+    box-shadow:0 4px 14px var(--shadow);transition:transform .12s;cursor:pointer;font-family:inherit
   }
   .btn:active{transform:scale(.93)}
   .btn .e{font-size:40px;line-height:1.1;display:block}
-  .btn.active{outline:3px solid #ff4d8d;background:#fff0f6}
+  .btn.active{outline:3px solid #ff4d8d;background:var(--btn-active)}
   .btn.pop .e{animation:pop .6s}
   @keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.6) rotate(-12deg)}60%{transform:scale(.9) rotate(8deg)}100%{transform:scale(1)}}
   .btn.devil{background:linear-gradient(135deg,#ff3b3b,#c40000);color:#fff;grid-column:span 2;flex-direction:row;justify-content:center;gap:12px;font-size:18px}
   .btn.devil svg{width:52px;height:52px}
-  .btn.poop{background:#fff7ea}
+  .btn.poop{background:var(--poop)}
+
+  /* geçmiş */
+  .logtitle{font-size:15px;font-weight:800;margin-bottom:8px}
+  .logrow{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid var(--track);font-size:14px}
+  .logrow:first-of-type{border-top:0}
+  .logrow .lt{color:var(--soft);font-variant-numeric:tabular-nums;min-width:42px}
+  .logrow .le{font-size:18px;line-height:1.2}
+  .logrow .lw{flex:1;word-break:break-word}
+  .empty{color:var(--soft);font-size:14px;text-align:center;padding:6px}
 
   /* ilk açılış */
   .hello{text-align:center}
@@ -67,26 +117,43 @@
   .hello p{color:var(--soft);margin:0 0 16px}
   .who-btn{width:100%;margin-bottom:10px;font-size:20px;padding:18px}
 
-  .foot{text-align:center;font-size:12px;color:var(--soft);margin-top:10px}
-  .foot a{color:var(--soft);text-decoration:underline;cursor:pointer}
-  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(80px);background:#4a2040;color:#fff;padding:10px 18px;border-radius:30px;font-size:14px;font-weight:700;transition:transform .3s;z-index:9}
+  /* ayar sayfası */
+  .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end}
+  .sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  .sheet-body{position:relative;width:100%;max-width:480px;margin:0 auto;background:var(--sheet);color:var(--ink);border-radius:26px 26px 0 0;padding:18px 18px max(22px,env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+  .sheet-body h2{margin:0 0 12px;font-size:20px}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--track);flex-wrap:wrap}
+  .setrow .sl{font-weight:700;font-size:15px}
+  .setrow input[type=date]{font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font-family:inherit}
+  .small{font-size:12px;color:var(--soft);margin:-4px 0 8px}
+  .sbtn{border:0;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;background:linear-gradient(135deg,#ff6b9d,#ff9a5c);color:#fff;cursor:pointer;font-family:inherit}
+  .sbtn.ghost{background:var(--btn);color:var(--ink);box-shadow:0 2px 8px var(--shadow)}
+  .sbtn.full{width:100%;margin-top:14px;padding:14px;font-size:16px}
+  .seg{display:flex;gap:6px}
+  .seg button{border:0;border-radius:12px;padding:8px 11px;font-size:13px;font-weight:800;background:var(--btn);color:var(--ink);cursor:pointer;font-family:inherit;box-shadow:0 2px 8px var(--shadow)}
+  .seg button.on{background:linear-gradient(135deg,#ff6b9d,#ff9a5c);color:#fff}
+
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(90px);background:#4a2040;color:#fff;padding:10px 18px;border-radius:30px;font-size:14px;font-weight:700;transition:transform .3s;z-index:40;max-width:90vw;text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
-  .float{position:fixed;font-size:28px;pointer-events:none;animation:up 1.4s ease-out forwards;z-index:8}
+  .float{position:fixed;font-size:28px;pointer-events:none;animation:up 1.4s ease-out forwards;z-index:25}
   @keyframes up{from{opacity:1;transform:translateY(0) scale(.8)}to{opacity:0;transform:translateY(-160px) scale(1.4)}}
+  .conf{position:fixed;top:-50px;pointer-events:none;z-index:26;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
   .hidden{display:none!important}
 </style>
 </head>
 <body>
+<div id="bgphoto"></div>
 <div class="wrap">
 
-  <!-- İlk açılış: ben kimim? -->
+  <!-- İlk açılış: gizli kod + ben kimim? -->
   <div id="hello" class="card hello hidden">
     <div style="font-size:64px" class="heart">💕</div>
     <h1>Hoş geldin!</h1>
     <p>Önce ikinizin bildiği gizli kodu yaz, sonra kim olduğunu seç.</p>
     <input id="secretInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
       placeholder="Gizli kod (ikiniz de aynısını yazın)"
-      style="width:100%;padding:14px;border-radius:16px;border:2px solid rgba(255,77,141,.35);font-size:16px;margin-bottom:6px;font-family:inherit;text-align:center">
+      style="width:100%;padding:14px;border-radius:16px;border:2px solid rgba(255,77,141,.35);font-size:16px;margin-bottom:6px;font-family:inherit;text-align:center;color:#4a2040">
     <div id="secretErr" style="color:#c40000;font-size:13px;min-height:18px;margin-bottom:8px"></div>
     <button class="btn who-btn" data-me="burak">👦 Ben Burak</button>
     <button class="btn who-btn" data-me="ecesu">👧 Ben Ecesu</button>
@@ -94,6 +161,11 @@
 
   <!-- Ana ekran -->
   <div id="main" class="hidden">
+    <div class="topbar">
+      <div class="brand">Burak &amp; Ecesu 💕</div>
+      <button class="gear" id="gear" aria-label="Ayarlar">⚙️</button>
+    </div>
+
     <div class="card count">
       <div class="label" id="cLabel"></div>
       <div class="days"><span id="cDays">--</span><small> gün</small></div>
@@ -101,30 +173,83 @@
       <div style="margin-top:6px"><span class="heart">❤️</span></div>
     </div>
 
-    <div class="card status partner">
+    <div class="card mini hidden" id="progressCard">
+      <div class="mt" id="pctText"></div>
+      <div class="bar"><div class="fill" id="barFill"></div><div class="mark" id="barMark">💗</div></div>
+    </div>
+
+    <div class="card mini hidden" id="togetherCard">
+      <div class="tg">
+        <div class="te">💞</div>
+        <div><div class="tn"><span id="tDays">0</span> gündür birlikte</div><div class="ts" id="tSub"></div></div>
+      </div>
+    </div>
+
+    <div class="card status partner" id="partnerCard">
       <div class="big" id="pEmoji">💭</div>
       <div>
         <div class="who" id="pWho"></div>
         <div class="what" id="pWhat">Henüz bir şey yazmadı</div>
+        <div class="note hidden" id="pNote"></div>
         <div class="when" id="pWhen"></div>
+        <div class="thought hidden" id="pThought"></div>
       </div>
     </div>
 
-    <div class="card status">
+    <div class="card status" id="myCard">
       <div class="big" id="mEmoji">💭</div>
       <div>
         <div class="who">Sen</div>
         <div class="what" id="mWhat">Durumunu seç</div>
+        <div class="note hidden" id="mNote"></div>
         <div class="when" id="mWhen"></div>
       </div>
     </div>
 
+    <button class="miss" id="missBtn">💗 Seni düşünüyorum</button>
+
     <h3>Şu an ne yapıyorsun?</h3>
+    <input class="noteIn" id="noteInput" type="text" maxlength="80" autocomplete="off" placeholder="Kısa bir not ekle (isteğe bağlı)">
     <div class="grid" id="grid"></div>
 
-    <div class="foot">
-      <a id="switch">Kullanıcıyı değiştir</a>
+    <div class="card">
+      <div class="logtitle">🕒 Bugün neler oldu?</div>
+      <div id="logList"></div>
     </div>
+  </div>
+</div>
+
+<!-- Ayarlar -->
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet-body">
+    <h2>Ayarlar</h2>
+    <div class="setrow">
+      <div class="sl">Arka plan fotoğrafı</div>
+      <div><button class="sbtn" id="pickPhoto">Seç</button> <button class="sbtn ghost" id="clearPhoto">Kaldır</button></div>
+    </div>
+    <div class="small">Fotoğraf sadece bu telefonda saklanır, internete yüklenmez. Herkes kendi arka planını seçer.</div>
+    <input type="file" id="photoFile" accept="image/*" class="hidden">
+    <div class="setrow">
+      <div class="sl">Tema</div>
+      <div class="seg" id="themeSeg">
+        <button data-t="auto">Otomatik</button><button data-t="light">Açık</button><button data-t="dark">Koyu</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sl">Birlikte olduğumuz tarih</div>
+      <input type="date" id="dTogether">
+    </div>
+    <div class="setrow">
+      <div class="sl">Son görüştüğümüz tarih</div>
+      <input type="date" id="dLast">
+    </div>
+    <div class="small">Tarihleri girince ana ekranda sayaç ve yol çubuğu belirir. Bunlar da sadece bu telefonda saklanır.</div>
+    <div class="setrow">
+      <button class="sbtn ghost" id="switch">Kullanıcıyı değiştir</button>
+      <button class="sbtn ghost" id="changeCode">Gizli kodu değiştir</button>
+    </div>
+    <button class="sbtn full" id="closeSheet">Tamam</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -135,6 +260,7 @@ const MEET_DATE = new Date(2027, 1, 8, 0, 0, 0);   // 8 Şubat 2027
 let SECRET = "";   // Gizli kod dosyada tutulmaz; ilk açılışta sorulur ve sadece bu telefonda saklanır.
 const NTFY = "https://ntfy.sh";
 const NAMES = { burak: "Burak", ecesu: "Ecesu" };
+const STALE_HOURS = 8;
 // Burak'ın bildirimleri "to-burak" kanalına gelir, Ecesu'nunkiler "to-ecesu" kanalına
 const topicFor = (who) => `${SECRET}-to-${who}`;
 
@@ -161,22 +287,27 @@ const ACTIVITIES = [
   { id:"tuvalet",     e:"💩",   t:"Tuvaletteyim", cls:"poop" },
   { id:"fanfinifon",  e:"😈",   t:"Fanfinifon", cls:"devil", svg:DEVIL_SVG },
 ];
+const SPECIAL = { dusunuyorum: { e:"💗", t:"Seni düşünüyorum" } };
 const byId = Object.fromEntries(ACTIVITIES.map(a => [a.id, a]));
+const getAct = (id) => byId[id] || SPECIAL[id] || null;
 
 /* ================== YARDIMCILAR ================== */
 const $ = (id) => document.getElementById(id);
 const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 let me = store.get("me");
 SECRET = store.get("secret") || "";
 const other = () => (me === "burak" ? "ecesu" : "burak");
+const nowSec = () => Math.floor(Date.now()/1000);
 
 function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"), 1800);
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 2000);
 }
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function floatEmoji(emoji, x, y){
   for(let i=0;i<6;i++){
     const s = document.createElement("div");
@@ -188,14 +319,83 @@ function floatEmoji(emoji, x, y){
     setTimeout(()=>s.remove(), 1800);
   }
 }
+function rain(list, count){
+  for(let i=0;i<count;i++){
+    const s = document.createElement("div");
+    s.className = "conf"; s.textContent = list[i % list.length];
+    s.style.left = (Math.random()*95) + "vw";
+    s.style.fontSize = (20 + Math.random()*22) + "px";
+    s.style.animationDuration = (2.4 + Math.random()*2.4) + "s";
+    s.style.animationDelay = (Math.random()*1.4) + "s";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 7000);
+  }
+}
+const confetti = () => rain(["🎉","💕","🥳","✨","💖","🎊"], 42);
+
 function ago(ts){
-  const s = Math.max(0, Math.floor(Date.now()/1000 - ts));
+  const s = Math.max(0, nowSec() - ts);
   if (s < 60) return "az önce";
   if (s < 3600) return Math.floor(s/60) + " dk önce";
   if (s < 86400) return Math.floor(s/3600) + " saat önce";
   return Math.floor(s/86400) + " gün önce";
 }
 const clock = (ts) => new Date(ts*1000).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+function parseISO(s){
+  if (!s || typeof s !== "string") return null;
+  const p = s.split("-").map(Number);
+  if (p.length !== 3 || !p[0]) return null;
+  return new Date(p[0], p[1]-1, p[2]);
+}
+
+/* ================== TEMA ================== */
+const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function effTheme(){
+  const t = store.get("theme") || "auto";
+  if (t !== "auto") return t;
+  return (mq && mq.matches) ? "dark" : "light";
+}
+function applyTheme(){
+  const e = effTheme();
+  document.documentElement.dataset.eff = e;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", e === "dark" ? "#2a1330" : "#ff6b9d");
+  document.querySelectorAll("#themeSeg button").forEach(b => b.classList.toggle("on", b.dataset.t === (store.get("theme") || "auto")));
+}
+applyTheme();
+try{ if (mq) (mq.addEventListener ? mq.addEventListener("change", applyTheme) : mq.addListener(applyTheme)); }catch(e){}
+
+/* ================== ARKA PLAN FOTOĞRAFI ================== */
+function applyPhoto(){
+  const p = store.get("photo"), el = $("bgphoto");
+  if (p){ el.style.backgroundImage = `url("${p}")`; el.classList.add("on"); }
+  else { el.style.backgroundImage = ""; el.classList.remove("on"); }
+}
+function loadPhoto(file){
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onerror = () => toast("Fotoğraf okunamadı");
+  fr.onload = () => {
+    const img = new Image();
+    img.onerror = () => toast("Bu fotoğraf açılamadı, başka biri dene");
+    img.onload = () => {
+      let max = 1200, q = 0.82;
+      for (let i = 0; i < 3; i++){
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * sc));
+        c.height = Math.max(1, Math.round(img.height * sc));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const out = c.toDataURL("image/jpeg", q);
+        if (store.set("photo", out)){ applyPhoto(); toast("Arka plan ayarlandı ✓"); return; }
+        max = Math.round(max * 0.7); q = Math.max(0.6, q - 0.1);
+      }
+      toast("Fotoğraf çok büyük, başka biri dene");
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
 
 /* ================== İLK AÇILIŞ ================== */
 function showHelloOrMain(){
@@ -213,19 +413,22 @@ document.querySelectorAll("[data-me]").forEach(b => b.addEventListener("click", 
     $("secretErr").textContent = "Kod en az 10 karakter olsun (harf ve rakam kullan).";
     return;
   }
+  if (!/^[a-z0-9_-]+$/.test(code)){
+    $("secretErr").textContent = "Sadece harf (Türkçe karakter hariç) ve rakam kullan.";
+    return;
+  }
   store.set("secret", code);
   me = b.dataset.me; store.set("me", me); location.reload();
 }));
-$("switch").addEventListener("click", () => {
-  try{ localStorage.removeItem("me"); }catch(e){}
-  location.reload();
-});
 
-/* ================== GERİ SAYIM ================== */
+/* ================== GERİ SAYIM VE SAYAÇLAR ================== */
+let celebrated = false;
 function tick(){
   const diff = MEET_DATE - new Date();
   if (diff <= 0){
-    $("cDays").textContent = "0"; $("cHms").textContent = "Kavuştunuz! 🎉";
+    $("cDays").textContent = "0";
+    $("cHms").textContent = "Sonunda kavuştunuz, artık mesafe yok 💕";
+    if (!celebrated){ celebrated = true; confetti(); buzz([60,80,60]); }
     return;
   }
   const d = Math.floor(diff/86400000);
@@ -235,68 +438,195 @@ function tick(){
   $("cDays").textContent = d;
   $("cHms").textContent = `${h} saat ${m} dk ${s} sn`;
 }
+function ymd(from, to){
+  let y = to.getFullYear() - from.getFullYear();
+  let m = to.getMonth() - from.getMonth();
+  let d = to.getDate() - from.getDate();
+  if (d < 0){ m--; d += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); }
+  if (m < 0){ y--; m += 12; }
+  return { y, m, d };
+}
+function renderExtras(){
+  const now = new Date();
+  const tg = parseISO(store.get("together")), tc = $("togetherCard");
+  if (tg && tg <= now){
+    const days = Math.floor((now - tg) / 86400000);
+    $("tDays").textContent = days.toLocaleString("tr-TR");
+    const p = ymd(tg, now), parts = [];
+    if (p.y) parts.push(p.y + " yıl");
+    if (p.m) parts.push(p.m + " ay");
+    if (p.d || !parts.length) parts.push(p.d + " gün");
+    $("tSub").textContent = parts.join(" ");
+    tc.classList.remove("hidden");
+  } else tc.classList.add("hidden");
+
+  const lm = parseISO(store.get("lastmet")), pc = $("progressCard");
+  if (lm && lm < MEET_DATE){
+    const pct = Math.max(0, Math.min(100, (now - lm) / (MEET_DATE - lm) * 100));
+    $("pctText").textContent = `Kavuşmaya giden yolun %${Math.floor(pct)}'i tamamlandı`;
+    $("barFill").style.width = pct + "%";
+    $("barMark").style.left = pct + "%";
+    pc.classList.remove("hidden");
+  } else pc.classList.add("hidden");
+}
+
+/* ================== GEÇMİŞ ================== */
+function addLog(e){
+  const log = store.get("log") || [];
+  if (log.some(x => x.id === e.id)) return false;
+  log.push(e);
+  const cut = nowSec() - 48*3600;
+  store.set("log", log.filter(x => x.ts >= cut).sort((a,b) => b.ts - a.ts).slice(0, 120));
+  return true;
+}
+function logText(x){
+  const a = getAct(x.act); if (!a) return "";
+  const mine = x.who === me;
+  if (x.act === "dusunuyorum") return mine ? "Düşündüğünü söyledin" : `${NAMES[x.who]} seni düşündü`;
+  return `${mine ? "Sen" : NAMES[x.who]}: ${a.t}` + (x.note ? ` — ${x.note}` : "");
+}
+function renderLog(){
+  const box = $("logList"); box.textContent = "";
+  const cut = nowSec() - 24*3600;
+  const items = (store.get("log") || []).filter(x => x.ts >= cut && getAct(x.act)).sort((a,b) => b.ts - a.ts).slice(0, 25);
+  if (!items.length){
+    const p = document.createElement("div"); p.className = "empty"; p.textContent = "Bugün henüz bir şey yok";
+    box.appendChild(p); return;
+  }
+  items.forEach(x => {
+    const row = document.createElement("div"); row.className = "logrow";
+    const t = document.createElement("span"); t.className = "lt"; t.textContent = clock(x.ts);
+    const e = document.createElement("span"); e.className = "le"; e.textContent = getAct(x.act).e;
+    const w = document.createElement("span"); w.className = "lw"; w.textContent = logText(x);
+    row.append(t, e, w); box.appendChild(row);
+  });
+}
 
 /* ================== DURUM GÖSTERİMİ ================== */
+function paintStatus(prefix, st, emptyText){
+  const emo = $(prefix + "Emoji"), what = $(prefix + "What"), note = $(prefix + "Note"), when = $(prefix + "When");
+  const card = $(prefix === "m" ? "myCard" : "partnerCard");
+  const a = st ? getAct(st.id) : null;
+  if (!a){
+    emo.textContent = "💭"; what.textContent = emptyText; when.textContent = "";
+    note.classList.add("hidden"); card.classList.remove("stale"); return;
+  }
+  emo.textContent = a.e; what.textContent = a.t;
+  if (st.note){ note.textContent = "“" + st.note + "”"; note.classList.remove("hidden"); }
+  else note.classList.add("hidden");
+  const stale = nowSec() - st.ts > STALE_HOURS*3600;
+  card.classList.toggle("stale", stale);
+  when.textContent = `${clock(st.ts)} · ${ago(st.ts)}` + (stale ? " · uzun süredir güncellenmedi" : "");
+}
 function renderMine(){
   const st = store.get("myStatus");
   document.querySelectorAll(".btn[data-act]").forEach(b => b.classList.toggle("active", !!st && b.dataset.act === st.id));
-  if (!st){ $("mEmoji").textContent="💭"; $("mWhat").textContent="Durumunu seç"; $("mWhen").textContent=""; return; }
-  const a = byId[st.id]; if(!a) return;
-  $("mEmoji").textContent = a.e; $("mWhat").textContent = a.t; $("mWhen").textContent = `${clock(st.ts)} · ${ago(st.ts)}`;
+  paintStatus("m", st, "Durumunu seç");
 }
 function renderPartner(){
-  const name = NAMES[other()];
-  $("pWho").textContent = name;
-  const st = store.get("partnerStatus");
-  if (!st){ $("pEmoji").textContent="💭"; $("pWhat").textContent="Henüz bir şey yazmadı"; $("pWhen").textContent=""; return; }
-  const a = byId[st.id]; if(!a) return;
-  $("pEmoji").textContent = a.e; $("pWhat").textContent = a.t; $("pWhen").textContent = `${clock(st.ts)} · ${ago(st.ts)}`;
+  $("pWho").textContent = NAMES[other()];
+  paintStatus("p", store.get("partnerStatus"), "Henüz bir şey yazmadı");
+  const th = store.get("partnerThought"), el = $("pThought");
+  if (th && nowSec() - th < 24*3600){
+    el.textContent = `💗 ${clock(th)}'de seni düşündü`; el.classList.remove("hidden");
+  } else el.classList.add("hidden");
 }
+function renderAll(){ renderMine(); renderPartner(); renderLog(); renderExtras(); }
 
 /* ================== GÖNDER / AL ================== */
-async function send(act, ev){
+async function post(act, note){
+  const a = getAct(act);
+  const r = await fetch(NTFY + "/", {
+    method: "POST",
+    body: JSON.stringify({
+      topic: topicFor(other()),
+      title: NAMES[me],
+      message: `${a.e} ${a.t}` + (note ? ` — ${note}` : ""),
+      priority: act === "fanfinifon" ? 4 : 3,
+      tags: [act]                      // uygulama durumu buradan tanır
+    })
+  });
+  if (!r.ok) throw new Error(r.status);
+}
+async function sendActivity(act, ev){
   const a = byId[act];
-  const x = ev ? ev.clientX : innerWidth/2, y = ev ? ev.clientY : innerHeight/2;
-  floatEmoji(a.e, x, y);
-  store.set("myStatus", { id: act, ts: Math.floor(Date.now()/1000) });
-  renderMine();
-  try{
-    const r = await fetch(NTFY + "/", {
-      method: "POST",
-      body: JSON.stringify({
-        topic: topicFor(other()),
-        title: NAMES[me],
-        message: `${a.e} ${a.t}`,
-        priority: act === "fanfinifon" ? 4 : 3,
-        tags: [act]                      // uygulama durumu buradan tanır
-      })
-    });
-    if(!r.ok) throw new Error(r.status);
-    toast(`${NAMES[other()]}'ya gönderildi ✓`);
-  }catch(e){
-    toast("Gönderilemedi, internetini kontrol et");
-  }
+  const note = $("noteInput").value.trim().slice(0, 80);
+  const ts = nowSec();
+  floatEmoji(a.e, ev ? ev.clientX : innerWidth/2, ev ? ev.clientY : innerHeight/2);
+  buzz(25);
+  store.set("myStatus", { id: act, ts, note });
+  addLog({ id: `me-${ts}-${act}`, who: me, act, note, ts });
+  $("noteInput").value = "";
+  renderMine(); renderLog();
+  try{ await post(act, note); toast(`${NAMES[other()]}'ya gönderildi ✓`); }
+  catch(e){ toast("Gönderilemedi, internetini kontrol et"); }
+}
+let lastThought = 0;
+async function sendThought(){
+  const now = Date.now();
+  if (now - lastThought < 2500) return;
+  lastThought = now;
+  const ts = nowSec();
+  rain(["💗","💖","💕","💓"], 22); buzz([30,60,30]);
+  addLog({ id: `me-${ts}-t`, who: me, act: "dusunuyorum", note: "", ts });
+  renderLog();
+  try{ await post("dusunuyorum", ""); toast(`${NAMES[other()]}'ya haber gitti 💗`); }
+  catch(e){ toast("Gönderilemedi, internetini kontrol et"); }
 }
 
 let es = null;
 function listen(){
   if (es) es.close();
-  const url = `${NTFY}/${topicFor(me)}/sse?since=12h`;
-  es = new EventSource(url);
+  es = new EventSource(`${NTFY}/${topicFor(me)}/sse?since=12h`);
   es.onmessage = (m) => {
     try{
       const d = JSON.parse(m.data);
       if (d.event !== "message") return;
-      const id = (d.tags && d.tags[0]) || null;
-      if (!id || !byId[id]) return;
-      const prev = store.get("partnerStatus");
-      if (prev && prev.ts >= d.time) return;
-      store.set("partnerStatus", { id, ts: d.time });
-      renderPartner();
-      if (prev) floatEmoji(byId[id].e, innerWidth/2, innerHeight/3);
+      const act = (d.tags && d.tags[0]) || null;
+      if (!act || !getAct(act)) return;
+      const msg = String(d.message || "");
+      const i = msg.indexOf(" — ");
+      const note = i >= 0 ? msg.slice(i + 3).slice(0, 120) : "";
+      const fresh = (nowSec() - d.time) < 120;
+      const isNew = addLog({ id: d.id, who: other(), act, note, ts: d.time });
+
+      if (act === "dusunuyorum"){
+        const prevT = store.get("partnerThought");
+        if (!prevT || prevT < d.time){
+          store.set("partnerThought", d.time);
+          if (isNew && fresh){ rain(["💗","💖","💕","💓"], 24); buzz([40,80,40]); toast(`${NAMES[other()]} seni düşünüyor 💗`); }
+        }
+      } else {
+        const prev = store.get("partnerStatus");
+        if (!prev || prev.ts < d.time){
+          store.set("partnerStatus", { id: act, ts: d.time, note });
+          if (prev && isNew && fresh) floatEmoji(getAct(act).e, innerWidth/2, innerHeight/3);
+        }
+      }
+      renderPartner(); renderLog();
     }catch(e){}
   };
 }
+
+/* ================== AYAR SAYFASI ================== */
+function openSheet(){
+  $("dTogether").value = store.get("together") || "";
+  $("dLast").value = store.get("lastmet") || "";
+  applyTheme();
+  $("sheet").classList.remove("hidden");
+}
+function closeSheet(){ $("sheet").classList.add("hidden"); }
+$("gear").addEventListener("click", openSheet);
+$("closeSheet").addEventListener("click", closeSheet);
+$("sheetBg").addEventListener("click", closeSheet);
+$("pickPhoto").addEventListener("click", () => $("photoFile").click());
+$("photoFile").addEventListener("change", (e) => { loadPhoto(e.target.files[0]); e.target.value = ""; });
+$("clearPhoto").addEventListener("click", () => { store.del("photo"); applyPhoto(); toast("Arka plan kaldırıldı"); });
+document.querySelectorAll("#themeSeg button").forEach(b => b.addEventListener("click", () => { store.set("theme", b.dataset.t); applyTheme(); }));
+$("dTogether").addEventListener("change", (e) => { store.set("together", e.target.value || null); renderExtras(); });
+$("dLast").addEventListener("change", (e) => { store.set("lastmet", e.target.value || null); renderExtras(); });
+$("switch").addEventListener("click", () => { store.del("me"); location.reload(); });
+$("changeCode").addEventListener("click", () => { store.del("me"); store.del("secret"); location.reload(); });
 
 /* ================== BAŞLAT ================== */
 function initMain(){
@@ -311,16 +641,18 @@ function initMain(){
       : `<span class="e">${a.e}</span><span>${a.t}</span>`;
     b.addEventListener("click", (ev) => {
       b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-      send(a.id, ev);
+      sendActivity(a.id, ev);
     });
     grid.appendChild(b);
   });
-  renderMine(); renderPartner(); tick(); listen();
+  $("missBtn").addEventListener("click", sendThought);
+  renderAll(); tick(); listen();
   setInterval(tick, 1000);
-  setInterval(() => { renderMine(); renderPartner(); }, 30000);
-  document.addEventListener("visibilitychange", () => { if(!document.hidden){ listen(); renderMine(); renderPartner(); tick(); } });
+  setInterval(renderAll, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden){ listen(); renderAll(); tick(); } });
 }
 
+applyPhoto();
 showHelloOrMain();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
