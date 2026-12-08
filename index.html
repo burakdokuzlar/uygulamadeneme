@@ -84,6 +84,11 @@
   /* not kutusu */
   .noteIn{width:100%;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-size:16px;background:var(--btn);color:var(--ink);font-family:inherit;margin:0 0 12px;outline:none}
   .noteIn::placeholder{color:var(--soft)}
+  .noteRow{display:flex;gap:8px;margin-bottom:6px}
+  .noteRow .noteIn{margin:0;flex:1;min-width:0}
+  .noteSend{border:0;border-radius:18px;padding:0 18px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff6b9d,#ff9a5c);box-shadow:0 4px 14px var(--shadow);cursor:pointer;font-family:inherit}
+  .noteSend:active{transform:scale(.94)}
+  .hint{font-size:12px;color:var(--soft);margin:0 4px 12px}
 
   /* butonlar */
   h3{margin:6px 4px 10px;font-size:15px;color:var(--soft)}
@@ -209,7 +214,11 @@
     <button class="miss" id="missBtn">💗 Seni düşünüyorum</button>
 
     <h3>Şu an ne yapıyorsun?</h3>
-    <input class="noteIn" id="noteInput" type="text" maxlength="80" autocomplete="off" placeholder="Kısa bir not ekle (isteğe bağlı)">
+    <div class="noteRow">
+      <input class="noteIn" id="noteInput" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Kısa bir not yaz">
+      <button class="noteSend" id="noteSend">Gönder</button>
+    </div>
+    <div class="hint">Gönder'e basarsan not mevcut durumunla gider. Yeni bir durum seçersen not onunla birlikte gider.</div>
     <div class="grid" id="grid"></div>
 
     <div class="card">
@@ -561,6 +570,12 @@ async function sendActivity(act, ev){
   try{ await post(act, note); toast(`${NAMES[other()]}'ya gönderildi ✓`); }
   catch(e){ toast("Gönderilemedi, internetini kontrol et"); }
 }
+function sendNote(){
+  if (!$("noteInput").value.trim()){ toast("Önce bir not yaz"); return; }
+  const st = store.get("myStatus");
+  if (!st || !byId[st.id]){ toast("Önce aşağıdan bir durum seç, notun onunla gider"); return; }
+  sendActivity(st.id, null);
+}
 let lastThought = 0;
 async function sendThought(){
   const now = Date.now();
@@ -646,6 +661,8 @@ function initMain(){
     grid.appendChild(b);
   });
   $("missBtn").addEventListener("click", sendThought);
+  $("noteSend").addEventListener("click", sendNote);
+  $("noteInput").addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); sendNote(); } });
   renderAll(); tick(); listen();
   setInterval(tick, 1000);
   setInterval(renderAll, 30000);
